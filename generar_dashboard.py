@@ -15,6 +15,7 @@ Uso:
 import argparse
 import json
 import os
+import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -50,6 +51,7 @@ COLUMNAS = {
 
 CARPETA = Path(__file__).parent
 PLANTILLA = CARPETA / "plantilla.html"
+ICONOS = CARPETA / "iconos"            # apple-touch-icon.png, favicon.png…
 MARCADOR = "/*__DATOS__*/null"  # trozo de la plantilla que sustituimos por los datos
 
 
@@ -127,6 +129,12 @@ def generar_html(controles: list[dict], salida: Path) -> None:
 
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(plantilla.replace(MARCADOR, json_datos), encoding="utf-8")
+    # robots.txt: pide a los buscadores que no indexen nada de la web
+    (salida.parent / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
+    # Iconos: se copian junto al HTML para que la web los encuentre (href="apple-touch-icon.png")
+    if ICONOS.is_dir():
+        for icono in ICONOS.glob("*.png"):
+            shutil.copy(icono, salida.parent / icono.name)
     print(f"✔ {len(datos['controles'])} controles → {salida}")
 
 

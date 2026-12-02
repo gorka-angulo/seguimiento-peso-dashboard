@@ -52,6 +52,10 @@ jobs:
             --template-remember "Recordarme en este dispositivo" \
             --template-color-primary "#2f6fdf" --template-color-secondary "#191919"
 
+      - name: Icono también en la pantalla de contraseña
+        run: |
+          sed -i 's|<head>|<head>\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<link rel="icon" type="image/png" href="favicon.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Peso">|' docs/index.html
+
       - name: Comprobar que está cifrado (red de seguridad)
         run: |
           grep -q staticrypt docs/index.html || { echo "index.html SIN cifrar, no se publica"; exit 1; }
